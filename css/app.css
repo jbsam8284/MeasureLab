@@ -592,3 +592,8 @@ table.budget th small { display: inline; margin-left: 3px; }
   details.card { display: none; }
 }
 table.cmp td:first-child { white-space: normal; }
+
+/* In plain words */
+.plain-words { border-left: 4px solid var(--brand); background: var(--surface-2); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 10px 0 12px; }
+.plain-words p { margin: 0; }
+.plain-words p + p { margin-top: 4px; font-size: 1.02rem; line-height: 1.5; }

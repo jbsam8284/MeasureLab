@@ -12,7 +12,8 @@ Every measurement has an uncertainty. MeasureLab works it out properly: enter th
 - Result stated to two (or one) significant digits of the uncertainty with the value rounded to match, the full reporting statement and the short form 9.781(12).
 - Monte Carlo propagation (GUM Supplement 1): 10,000 to 1,000,000 trials; repeated readings drawn from a t-distribution, Type B sources from their own distributions, correlated inputs from a multivariate t or joint normal distribution. Gives the mean, standard uncertainty, probabilistically symmetric and shortest coverage intervals, a histogram against the GUM distribution, the Supplement 1 section 8 check of the GUM result and the numerical accuracy of the simulation. Seeded, so the same settings give the same answer.
 - Specification limits: probability of conformance (JCGM 106) and the ILAC G8 decision (pass, conditional pass, conditional fail, fail).
-- Templates: diameter of a wire (screw gauge), simple pendulum g, resistance from V and I, density of a solid, calibration of a weight (EA-4/02 example S2), resistance with correlated readings (GUM example H.2), and a blank measurement.
+- Everyday templates: is the gold scale accurate (jewellery scale against a certified 20 g weight), how many floor tiles to buy, water flow from a tap or pump, checking an electricity bill, concrete cube strength (M25), was the vehicle speeding, and a blank measurement.
+- Every result also comes in plain words: the likely range, the decision against any limit, and a practical line such as how many tiles to buy.
 - Report as a single web page to download, or print and save as PDF. Budget as a CSV file for spreadsheets.
 - Installs as an app on phones and computers and works offline. Light and dark themes.
 
@@ -46,3 +47,5 @@ Open `sw.js` and change `VERSION` (for example from `v1` to `v2`). Installed cop
 - JCGM 106:2012, The role of measurement uncertainty in conformity assessment
 - EA-4/02 M:2022, Evaluation of the uncertainty of measurement in calibration
 - ILAC G8:09/2019, Guidelines on decision rules and statements of conformity
+- OIML R 76-1:2006, Non-automatic weighing instruments (maximum permissible errors)
+- IS 456:2000 and IS 516, plain and reinforced concrete; testing compressive strength

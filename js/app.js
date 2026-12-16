@@ -62,6 +62,7 @@
       example: !!raw.example,
       out: { sym: str(o.sym, 20) || 'y', name: str(o.name, 120), unit: str(o.unit, 30) },
       formula: str(raw.formula, 500),
+      plain: str(raw.plain, 400), plainFormula: str(raw.plainFormula, 500),
       inputs: [], corr: [], settings: {}
     };
     var seen = {};
@@ -100,6 +101,7 @@
     var d = {
       id: uid(), title: t.id === 'custom' ? 'New measurement' : t.title, template: t.id, created: now, updated: now,
       example: t.id !== 'custom', out: { sym: t.out.sym, name: t.out.name, unit: t.out.unit }, formula: t.formula,
+      plain: t.plain || '', plainFormula: t.plain ? t.formula : '',
       inputs: t.inputs.map(function (x) {
         return {
           id: uid(), sym: x.sym, name: x.name, unit: x.unit, mode: x.value != null ? 'value' : 'readings',
@@ -288,6 +290,53 @@
     return 'at most ' + niceNum(s.specHi) + u;
   }
 
+  // The result in everyday words: the range, the decision against any limits, and the template's own line.
+  function plainLevel(p) { return p === 0.9973 ? '99.7%' : Math.floor(p * 100 + 1e-9) + '%'; }
+  function plainNum(v, dec) {
+    if (!isFinite(v)) return '–';
+    var s = v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
+  }
+  function plainWords(d, b) {
+    var rr = M.roundResult(b.y, b.U, d.settings.sig);
+    if (!rr.ok) return '';
+    var unit = d.out.unit || '', u = unitText(unit), lo = rr.yv - rr.Uv, hi = rr.yv + rr.Uv, dec = Math.max(0, -rr.place);
+    var f = rr.pow10 ? function (v) { return sf(v, 4); } : function (v) { return plainNum(v, dec); };
+    var name = d.out.name ? 'The ' + (/^[A-Z]{2}/.test(d.out.name) ? d.out.name : d.out.name.charAt(0).toLowerCase() + d.out.name.slice(1)) : 'The result';
+    var out = [name + ' is about ' + f(rr.yv) + u + '. Allowing for the uncertainty, it is very probably between ' + f(lo) + ' and ' + f(hi) + u + ' (about ' + plainLevel(b.level) + ' sure).'];
+    if (hasSpec(d)) {
+      var lim = specText(d), code = M.decision(b.y, b.U, d.settings.specLo, d.settings.specHi);
+      out.push({
+        pass: 'It meets the limit (' + lim + ') even after allowing for the uncertainty.',
+        cpass: 'The best estimate meets the limit (' + lim + '), but the range crosses it, so you cannot be sure. Measure more carefully before deciding.',
+        cfail: 'The best estimate is outside the limit (' + lim + '), but the range crosses it, so you cannot be sure. Measure more carefully before deciding.',
+        fail: 'It does not meet the limit (' + lim + '), even after allowing for the uncertainty.'
+      }[code]);
+    }
+    if (d.plain && d.plainFormula === d.formula) {
+      var vals = { y: rr.yv, lo: lo, hi: hi, U: rr.Uv };
+      b.inputs.forEach(function (x) { if (!(x.sym in vals)) vals[x.sym] = x.x; });
+      var ok = true;
+      var line = d.plain.replace(/\{=([^}|]{1,120})(?:\|(\d))?\}/g, function (m, ex, dp) {
+        var pr = X.tryParse(ex);
+        if (!pr.ok) { ok = false; return ''; }
+        try {
+          var names = Object.keys(vals), v = X.compile(pr.tree, names)(names.map(function (k) { return vals[k]; }));
+          if (!isFinite(v)) { ok = false; return ''; }
+          return plainNum(v, dp ? Number(dp) : 0);
+        } catch (e) { ok = false; return ''; }
+      }).replace(/\{(y|lo|hi|U|unit|hiUp|loDown)\}/g, function (m, k) {
+        return k === 'unit' ? unit : k === 'hiUp' ? plainNum(Math.ceil(hi - 1e-9), 0) : k === 'loDown' ? plainNum(Math.floor(lo + 1e-9), 0) : f(vals[k]);
+      });
+      if (ok) out.push(line);
+    }
+    return out.join(' ');
+  }
+  function plainBox(d, b) {
+    var t = plainWords(d, b);
+    return t ? '<div class="plain-words"><p class="eyebrow">In plain words</p><p>' + esc(t) + '</p></div>' : '';
+  }
+
   // ---------- screens ----------
   function route() {
     var parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -311,7 +360,7 @@
       '<div class="hero-actions"><button type="button" class="primary" data-act="new" data-t="custom">New measurement</button>' +
       '<button type="button" class="secondary" data-act="import">Open a measurement file</button></div></section>');
     html.push('<section class="install-banner" id="install-banner" hidden><div><strong>Install MeasureLab</strong>' +
-      '<p>Add it to your home screen. It works without internet, in the lab too.</p></div>' +
+      '<p>Add it to your home screen. It works without internet, on site too.</p></div>' +
       '<button type="button" class="primary" id="install-main">Install app</button></section>');
     if (list.length) {
       html.push('<h2 class="section-title">Your measurements</h2><ul class="decision-list">');
@@ -325,7 +374,7 @@
       });
       html.push('</ul>');
     }
-    html.push('<h2 class="section-title">Start from a template</h2><ul class="template-grid">');
+    html.push('<h2 class="section-title">Start from an everyday example</h2><ul class="template-grid">');
     TEMPLATES.forEach(function (t) {
       html.push('<li><button type="button" class="template" data-act="new" data-t="' + t.id + '">' +
         '<span class="t-mark" aria-hidden="true">' + esc(t.mark) + '</span><strong>' + esc(t.title) + '</strong>' +
@@ -586,7 +635,7 @@
   function resultCard(d, b) {
     var r = resultParts(d, b), uy = unitText(d.out.unit);
     return '<section class="card result-card"><p class="eyebrow">Result · GUM uncertainty budget</p>' +
-      '<h2 class="big-result">' + r.html + '</h2>' +
+      '<h2 class="big-result">' + r.html + '</h2>' + plainBox(d, b) +
       '<p class="lead-2">Expanded uncertainty with ' + rich(kSentence(d, b)) + ', for a coverage probability of about ' + levelText(b.level) + '.</p>' +
       tiles([
         { label: 'Value', value: esc(est(b.y, b.uc)), sub: esc(d.out.unit || '') },
@@ -718,7 +767,9 @@
     var lead = v.pass ? 'Both ends of the GUM interval y ± U lie within δ = ' + sf(v.delta, 2) + uy + ' of the Monte Carlo interval, so the GUM result holds to two significant digits of u_c.'
       : 'The ends of the GUM interval differ from the Monte Carlo interval by up to ' + worst + ' of U, more than δ = ' + sf(v.delta, 2) + uy + '. ' +
         (v.worst <= 0.05 ? 'For most purposes the GUM result is fine. Where the last digit matters, quote the Monte Carlo interval.'
-          : 'Quote the Monte Carlo interval, which makes no straight-line approximation' + (mc.tUsed && mc.u > 1.03 * b.uc ? ' and allows for the small number of readings' : ' and uses the actual shape of each input’s distribution') + '.');
+          : 'Quote the Monte Carlo interval, which makes no straight-line approximation' + (mc.tUsed && mc.u > 1.03 * b.uc ? ' and allows for the small number of readings' : ' and uses the actual shape of each input’s distribution') + '.' +
+            (mc.sym.hi - mc.sym.lo < 0.97 * (v.gumHi - v.gumLo) ? ' Here it is narrower: one evenly spread (rectangular) source dominates, so the result is spread more evenly than the normal curve the GUM assumes, and the GUM interval is on the safe side.'
+              : mc.sym.hi - mc.sym.lo > 1.03 * (v.gumHi - v.gumLo) ? ' Here it is wider than the GUM interval.' : ''));
     var p = mc.level, w = mc.sym.hi - mc.sym.lo;
     var hlo = Math.min(mc.sym.lo, v.gumLo) - 0.45 * w, hhi = Math.max(mc.sym.hi, v.gumHi) + 0.45 * w;
     hlo = Math.max(hlo, mc.min); hhi = Math.min(hhi, mc.max);
@@ -769,7 +820,7 @@
     var r = resultParts(d, b), parts = [], s = d.settings;
     parts.push('<header class="r-head"><p class="r-brand">MeasureLab uncertainty report</p><h1>' + esc(d.title) + '</h1>' +
       '<p class="muted">' + esc(dateText(new Date().toISOString())) + ' · ' + esc(d.out.name || d.out.sym) + ' · ' + plural(b.inputs.length, 'input', 'inputs') + '</p></header>');
-    parts.push('<section><h2>Result</h2><p class="big-result">' + r.html + '</p><p class="r-lead">' + rich(statement(d, b)) + '</p>' +
+    parts.push('<section><h2>Result</h2><p class="big-result">' + r.html + '</p>' + plainBox(d, b) + '<p class="r-lead">' + rich(statement(d, b)) + '</p>' +
       tiles([
         { label: 'Value', value: esc(est(b.y, b.uc)), sub: esc(d.out.unit || '') }, { label: 'Standard uncertainty u<sub>c</sub>', value: esc(sf(b.uc, 3)), sub: esc(isFinite(b.rel) ? relText(b.rel) + ' relative' : '') },
         { label: 'Expanded uncertainty U', value: esc(sf(b.U, 3)), sub: 'k = ' + b.k.toFixed(2) }, { label: 'Effective degrees of freedom', value: esc(dofText(b.dofEff)), sub: levelText(b.level) + ' coverage' }

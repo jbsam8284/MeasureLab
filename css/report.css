@@ -135,3 +135,7 @@
 .report .swatch.specmark { background: var(--spec); width: 3px; }
 .report .ok-text { color: #0a7a2f; } .report .warn-text { color: #a35200; }
 @media (max-width: 640px) { .report .rankrow { grid-template-columns: minmax(70px, 8em) 1fr 3.2em; } .report .big-result { font-size: 1.25rem; } }
+
+.report .plain-words { border-left: 4px solid #6b3a99; background: #f5f0fa; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0 10px; }
+.report .plain-words p { margin: 0; }
+.report .plain-words p + p { margin-top: 3px; line-height: 1.5; }
