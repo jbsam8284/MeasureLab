@@ -27,17 +27,6 @@ Every measurement has an uncertainty. MeasureLab works it out properly: enter th
 - `css/app.css`, `css/report.css` styles
 - `sw.js` offline support; `manifest.webmanifest` and `icons/` for installing
 
-## Putting it on GitHub Pages
-
-1. Create a repository and upload everything in this folder, keeping the folders as they are. Include the empty `.nojekyll` file.
-2. In the repository's Settings, open Pages, choose "Deploy from a branch", pick the main branch and the root folder, and save.
-3. After a minute the app is live at `https://<your-user-name>.github.io/<repository-name>/`.
-
-It also works from a sub-folder of an existing site.
-
-## After changing any file
-
-Open `sw.js` and change `VERSION` (for example from `v1` to `v2`). Installed copies then pick up the new files the next time they open with internet.
 
 ## References
 
