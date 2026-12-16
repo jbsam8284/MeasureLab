@@ -1,6 +1,6 @@
 {
-  "name": "MeasureLab",
-  "short_name": "MeasureLab",
+  "name": "JB Measure",
+  "short_name": "JB Measure",
   "description": "Measurement uncertainty budgets (GUM), error propagation and Monte Carlo uncertainty analysis in your browser.",
   "id": "./",
   "start_url": "./",

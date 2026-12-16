@@ -1,4 +1,4 @@
-/* MeasureLab app: screens, saving and reports. The maths lives in methods.js and expr.js. */
+/* JB Measure app: screens, saving and reports. The maths lives in methods.js and expr.js. */
 (function () {
   'use strict';
 
@@ -352,14 +352,14 @@
 
   function renderHome() {
     current.d = null;
-    document.title = 'MeasureLab';
+    document.title = 'JB Measure';
     var list = items.slice().sort(function (a, b) { return a.updated < b.updated ? 1 : -1; });
     var html = [];
     html.push('<section class="hero"><h1>Every measurement has an uncertainty. Work it out properly.</h1>' +
-      '<p>Enter your readings and the formula. MeasureLab builds the uncertainty budget the way the GUM sets it out, propagates it through the formula, checks it with Monte Carlo simulation, and states the result the way a calibration certificate does.</p>' +
+      '<p>Enter your readings and the formula. JB Measure builds the uncertainty budget the way the GUM sets it out, propagates it through the formula, checks it with Monte Carlo simulation, and states the result the way a calibration certificate does.</p>' +
       '<div class="hero-actions"><button type="button" class="primary" data-act="new" data-t="custom">New measurement</button>' +
       '<button type="button" class="secondary" data-act="import">Open a measurement file</button></div></section>');
-    html.push('<section class="install-banner" id="install-banner" hidden><div><strong>Install MeasureLab</strong>' +
+    html.push('<section class="install-banner" id="install-banner" hidden><div><strong>Install JB Measure</strong>' +
       '<p>Add it to your home screen. It works without internet, on site too.</p></div>' +
       '<button type="button" class="primary" id="install-main">Install app</button></section>');
     if (list.length) {
@@ -382,26 +382,26 @@
     });
     html.push('</ul>');
     html.push('<p class="footnote">Your measurements are saved on this device only. Nothing is sent anywhere. ' +
-      '<a href="#/about">How MeasureLab works</a></p>');
+      '<a href="#/about">How JB Measure works</a></p>');
     main.innerHTML = html.join('');
     refreshInstall();
   }
 
   function renderAbout() {
     current.d = null;
-    document.title = 'How it works · MeasureLab';
+    document.title = 'How it works · JB Measure';
     var dists = DIST_KEYS.map(function (k) {
       var x = M.DISTS[k];
       return '<tr><td>' + esc(x.name) + '</td><td>' + (k === 'norm' ? 'U / k' : k === 'std' ? 'u as given' : 'a / ' + (k === 'rect' ? '√3' : k === 'tri' ? '√6' : '√2')) + '</td><td class="small">' + esc(x.help) + '</td></tr>';
     }).join('');
     main.innerHTML = '<article class="prose">' +
       '<p><a href="#/" class="back">← All measurements</a></p>' +
-      '<h1>How MeasureLab works</h1>' +
-      '<p>MeasureLab follows the <em>Guide to the expression of uncertainty in measurement</em> (GUM, JCGM 100:2008), its Supplement 1 on Monte Carlo propagation (JCGM 101:2008), and JCGM 106:2012 with ILAC G8 for decisions against a specification.</p>' +
+      '<h1>How JB Measure works</h1>' +
+      '<p>JB Measure follows the <em>Guide to the expression of uncertainty in measurement</em> (GUM, JCGM 100:2008), its Supplement 1 on Monte Carlo propagation (JCGM 101:2008), and JCGM 106:2012 with ILAC G8 for decisions against a specification.</p>' +
       '<h2>The model</h2>' +
       '<p>The result <var>y</var> is worked out from the inputs by a formula, <var>y</var> = <var>f</var>(<var>x</var><sub>1</sub>, …, <var>x</var><sub>N</sub>). Type it with + − * / ^ and brackets, <code>pi</code>, and the functions sqrt, exp, ln, log (base 10), abs, sin, cos, tan, asin, acos, atan, sinh, cosh, tanh (radians) and sind, cosd, tand (degrees). Every other name in the formula becomes an input. The formula works on the numbers as entered, so any change of unit goes in the formula (for example /100 for centimetres to metres).</p>' +
       '<h2>Type A evaluation</h2>' +
-      '<p>For repeated readings <var>q</var><sub>1</sub> … <var>q</var><sub>n</sub> the estimate is the mean, the experimental standard deviation is <var>s</var> = √(Σ(<var>q</var> − <var>q̄</var>)² / (<var>n</var> − 1)), and the standard uncertainty of the mean is <var>s</var>/√<var>n</var>, with <var>n</var> − 1 degrees of freedom. Grubbs’ test at the 5% level flags a reading that may be an outlier; MeasureLab never removes a reading by itself.</p>' +
+      '<p>For repeated readings <var>q</var><sub>1</sub> … <var>q</var><sub>n</sub> the estimate is the mean, the experimental standard deviation is <var>s</var> = √(Σ(<var>q</var> − <var>q̄</var>)² / (<var>n</var> − 1)), and the standard uncertainty of the mean is <var>s</var>/√<var>n</var>, with <var>n</var> − 1 degrees of freedom. Grubbs’ test at the 5% level flags a reading that may be an outlier; JB Measure never removes a reading by itself.</p>' +
       '<h2>Type B evaluation</h2>' +
       '<p>Other knowledge, such as resolution, a calibration certificate or a maker’s tolerance, is turned into a standard uncertainty by the distribution it suggests:</p>' +
       '<div class="table-wrap"><table class="mini"><thead><tr><th>Distribution</th><th>Standard uncertainty</th><th>When to use it</th></tr></thead><tbody>' + dists + '</tbody></table></div>' +
@@ -409,17 +409,17 @@
       '<h2>Sensitivity coefficients and the combined uncertainty</h2>' +
       '<p>Each sensitivity coefficient <var>c<sub>i</sub></var> = ∂<var>f</var>/∂<var>x<sub>i</sub></var> is found by differentiating the formula symbolically and checked against a numerical derivative. The combined standard uncertainty follows the law of propagation of uncertainty:</p>' +
       '<p class="eq"><var>u</var><sub>c</sub>²(<var>y</var>) = Σ <var>c<sub>i</sub></var>² <var>u</var>²(<var>x<sub>i</sub></var>) + 2 Σ<sub><var>i</var>&lt;<var>j</var></sub> <var>c<sub>i</sub></var> <var>c<sub>j</sub></var> <var>u</var>(<var>x<sub>i</sub></var>) <var>u</var>(<var>x<sub>j</sub></var>) <var>r</var>(<var>x<sub>i</sub></var>, <var>x<sub>j</sub></var>)</p>' +
-      '<p>The second sum is used only for inputs you mark as correlated. For readings taken together in sets, MeasureLab can work out the correlation from the paired readings (GUM 5.2.3 and example H.2).</p>' +
+      '<p>The second sum is used only for inputs you mark as correlated. For readings taken together in sets, JB Measure can work out the correlation from the paired readings (GUM 5.2.3 and example H.2).</p>' +
       '<h2>Effective degrees of freedom, coverage factor and expanded uncertainty</h2>' +
       '<p>The Welch–Satterthwaite formula gives <var>ν</var><sub>eff</sub> = <var>u</var><sub>c</sub>⁴ / Σ (<var>c<sub>i</sub></var><var>u<sub>i</sub></var>)⁴/<var>ν<sub>i</sub></var>. The coverage factor <var>k</var> is the t-distribution value for <var>ν</var><sub>eff</sub> (rounded down) at the chosen coverage probability, and the expanded uncertainty is <var>U</var> = <var>k u</var><sub>c</sub>. You can instead take <var>k</var> from the normal distribution. The Welch–Satterthwaite formula assumes independent inputs, so correlated inputs are taken together as one term, with the covariances included and the smallest of their degrees of freedom. For readings taken together in sets this gives <var>n</var> − 1, as in GUM example H.2.</p>' +
       '<h2>Rounding</h2>' +
       '<p>The uncertainty is given to two significant digits (or one, if you choose), and the value is rounded to the same decimal place (GUM 7.2.6). The concise form 9.780(19) gives the standard uncertainty in the last digits.</p>' +
       '<h2>Monte Carlo propagation</h2>' +
-      '<p>The law of propagation uses a straight-line (first-order) approximation of the formula. Monte Carlo makes no such approximation: it draws every input from its distribution many times (10 000 to 1 000 000), works out the formula each time, and reads the result’s standard uncertainty and coverage intervals from the spread of the results. Following Supplement 1, repeated readings are drawn from a t-distribution with <var>n</var> − 1 degrees of freedom (for 4 or more readings; you can choose a normal distribution instead), each Type B source from its own distribution, and correlated inputs together from a joint normal distribution, or a multivariate t-distribution when they come from few readings. MeasureLab gives both the probabilistically symmetric and the shortest coverage interval.</p>' +
+      '<p>The law of propagation uses a straight-line (first-order) approximation of the formula. Monte Carlo makes no such approximation: it draws every input from its distribution many times (10 000 to 1 000 000), works out the formula each time, and reads the result’s standard uncertainty and coverage intervals from the spread of the results. Following Supplement 1, repeated readings are drawn from a t-distribution with <var>n</var> − 1 degrees of freedom (for 4 or more readings; you can choose a normal distribution instead), each Type B source from its own distribution, and correlated inputs together from a joint normal distribution, or a multivariate t-distribution when they come from few readings. JB Measure gives both the probabilistically symmetric and the shortest coverage interval.</p>' +
       '<p>The GUM result is then checked as in Supplement 1, section 8: with the tolerance δ set by two significant digits of <var>u</var><sub>c</sub>, the GUM interval agrees when both its ends lie within δ of the Monte Carlo interval. When they do not, the Monte Carlo interval is the better one. The random numbers come from a fixed seed, so the same settings give the same result.</p>' +
       '<h2>Specification limits</h2>' +
-      '<p>Given limits, MeasureLab works out the probability that the value lies within them (the conformance probability of JCGM 106) and gives the ILAC G8 decision with the expanded uncertainty as a guard band: pass, conditional pass, conditional fail or fail.</p>' +
-      '<p class="muted">MeasureLab works with the inputs and sources you enter. It cannot know about effects you leave out, such as a temperature change or an operator’s habit, so think through every influence on the measurement.</p>' +
+      '<p>Given limits, JB Measure works out the probability that the value lies within them (the conformance probability of JCGM 106) and gives the ILAC G8 decision with the expanded uncertainty as a guard band: pass, conditional pass, conditional fail or fail.</p>' +
+      '<p class="muted">JB Measure works with the inputs and sources you enter. It cannot know about effects you leave out, such as a temperature change or an operator’s habit, so think through every influence on the measurement.</p>' +
       '</article>';
   }
 
@@ -453,7 +453,7 @@
 
   function renderItem(d, step) {
     current.d = d; current.step = step;
-    document.title = d.title + ' · MeasureLab';
+    document.title = d.title + ' · JB Measure';
     main.innerHTML = itemHeader(d, step) + '<div id="step" class="step"></div>' + stepNav(d, step);
     renderStep();
     var act = main.querySelector('.tab.active');
@@ -818,7 +818,7 @@
     var b = budget(d);
     if (!b.ok) return { ok: false, html: needBudget(d, b) };
     var r = resultParts(d, b), parts = [], s = d.settings;
-    parts.push('<header class="r-head"><p class="r-brand">MeasureLab uncertainty report</p><h1>' + esc(d.title) + '</h1>' +
+    parts.push('<header class="r-head"><p class="r-brand">JB Measure uncertainty report</p><h1>' + esc(d.title) + '</h1>' +
       '<p class="muted">' + esc(dateText(new Date().toISOString())) + ' · ' + esc(d.out.name || d.out.sym) + ' · ' + plural(b.inputs.length, 'input', 'inputs') + '</p></header>');
     parts.push('<section><h2>Result</h2><p class="big-result">' + r.html + '</p>' + plainBox(d, b) + '<p class="r-lead">' + rich(statement(d, b)) + '</p>' +
       tiles([
@@ -851,7 +851,7 @@
     parts.push('<section><h2>Which input matters most</h2>' + contributions(d, b) + '</section>');
     parts.push('<section><h2>Sensitivity coefficients</h2>' + derivList(d, b) + '</section>');
     parts.push('<div class="r-sim"><h2 class="r-h">Monte Carlo check (GUM Supplement 1)</h2>' + mcHtml(d, true) + '</div>');
-    parts.push('<footer class="r-foot"><p>Made with MeasureLab. Methods: GUM (JCGM 100:2008) law of propagation of uncertainty with symbolic sensitivity coefficients, Welch–Satterthwaite effective degrees of freedom and a t-distribution coverage factor; Monte Carlo propagation as in GUM Supplement 1 (JCGM 101:2008)' +
+    parts.push('<footer class="r-foot"><p>Made with JB Measure. Methods: GUM (JCGM 100:2008) law of propagation of uncertainty with symbolic sensitivity coefficients, Welch–Satterthwaite effective degrees of freedom and a t-distribution coverage factor; Monte Carlo propagation as in GUM Supplement 1 (JCGM 101:2008)' +
       (hasSpec(d) ? '; conformity as in JCGM 106:2012 and ILAC G8:2019' : '') + '. ' + (d.example ? 'Some readings and sources come from a template and are examples. ' : '') +
       'The result covers only the sources of uncertainty listed.</p></footer>');
     return { ok: true, html: '<article class="report">' + parts.join('') + '</article>' };
@@ -864,7 +864,7 @@
       '<button type="button" class="secondary" data-act="print">Print or save as PDF</button>' +
       '<button type="button" class="secondary" data-act="csv">Download budget (CSV)</button>' +
       '<button type="button" class="secondary" data-act="export">Save measurement as a file</button></div>' +
-      '<p class="small muted">The report is a web page you can open on any device, email or print. The CSV opens in Excel or Google Sheets. The measurement file opens again in MeasureLab.</p>' +
+      '<p class="small muted">The report is a web page you can open on any device, email or print. The CSV opens in Excel or Google Sheets. The measurement file opens again in JB Measure.</p>' +
       r.html;
   }
 
@@ -983,7 +983,7 @@
       var rb = reportBody(d);
       if (!rb.ok) return;
       getReportCss().then(function (css) {
-        var doc = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(d.title) + ' · MeasureLab report</title><style>body{margin:0;padding:16px 0;background:#f0f2f5}' + css + '</style></head><body>' + rb.html + '</body></html>';
+        var doc = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(d.title) + ' · JB Measure report</title><style>body{margin:0;padding:16px 0;background:#f0f2f5}' + css + '</style></head><body>' + rb.html + '</body></html>';
         download(slug(d.title) + '-uncertainty-report.html', doc, 'text/html');
         toast('Report downloaded.');
       }).catch(function () { toast('The report could not be made offline. Try again online once.'); });
@@ -1025,7 +1025,7 @@
     var t = e.target, f = t.getAttribute('data-f'), d = current.d;
     if (!f || !d) return;
     var k = t.getAttribute('data-k');
-    if (f === 'title') { d.title = t.value.slice(0, 120) || 'Untitled measurement'; document.title = d.title + ' · MeasureLab'; touch(d); return; }
+    if (f === 'title') { d.title = t.value.slice(0, 120) || 'Untitled measurement'; document.title = d.title + ' · JB Measure'; touch(d); return; }
     if (f === 'out-name') { d.out.name = t.value.slice(0, 120); touch(d); return; }
     if (f === 'out-unit') { d.out.unit = t.value.slice(0, 30); touch(d); return; }
     if (f === 'out-sym') {
@@ -1125,7 +1125,7 @@
         items.push(d); save();
         toast('Opened “' + d.title + '”.');
         go('#/m/' + d.id + '/' + (budget(d).ok ? 'budget' : 'model'));
-      } catch (err) { toast('That file is not a MeasureLab measurement.'); }
+      } catch (err) { toast('That file is not a JB Measure measurement.'); }
     };
     reader.readAsText(file);
   });

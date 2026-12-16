@@ -1,4 +1,4 @@
-/* MeasureLab ready-made measurements, taken from everyday work.
+/* JB Measure ready-made measurements, taken from everyday work.
    Each template gives the quantity, the formula and the inputs with example readings and Type B sources.
    The numbers are realistic examples, for the user to replace with their own.
    Type B source: [name, dist, a, extra]  dist: rect, tri, u, norm (a = U, extra = k), std (a = u); extra may also be {pct: true}

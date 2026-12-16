@@ -1,4 +1,4 @@
-/* MeasureLab uncertainty methods.
+/* JB Measure uncertainty methods.
    Pure maths, no page code, so it can be tested on its own with Node.
    Follows the GUM (JCGM 100:2008) for the uncertainty budget, GUM Supplement 1 (JCGM 101:2008)
    for Monte Carlo propagation, and JCGM 106:2012 / ILAC G8 for conformity with a specification. */

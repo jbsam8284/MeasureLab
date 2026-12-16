@@ -1,6 +1,6 @@
-# MeasureLab
+# JB Measure
 
-Every measurement has an uncertainty. MeasureLab works it out properly: enter the readings and the formula, and it builds the uncertainty budget the way the GUM sets it out, propagates it through the formula, checks it with Monte Carlo simulation, and states the result the way a calibration certificate does. It runs entirely in the browser: no server, no database, no sign-in. Measurements are saved on the device (browser storage) and can be saved to and opened from a file.
+Every measurement has an uncertainty. JB Measure works it out properly: enter the readings and the formula, and it builds the uncertainty budget the way the GUM sets it out, propagates it through the formula, checks it with Monte Carlo simulation, and states the result the way a calibration certificate does. It runs entirely in the browser: no server, no database, no sign-in. Measurements are saved on the device (browser storage) and can be saved to and opened from a file.
 
 ## What it does
 

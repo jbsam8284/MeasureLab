@@ -1,4 +1,4 @@
-/* MeasureLab charts: small SVG builders that return markup (no chart library). */
+/* JB Measure charts: small SVG builders that return markup (no chart library). */
 (function (root) {
   'use strict';
 
